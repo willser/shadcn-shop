@@ -18,19 +18,12 @@ import {
   ArrowUp,
   ArrowUpDown,
   BadgeCheckIcon,
-  ChevronDown,
   Copy,
   SquareCheckBig,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -40,6 +33,19 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+} from '@/components/ui/form';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Order } from '@/lib/types';
@@ -246,37 +252,44 @@ export default function DataTableDemo() {
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center py-4">
-        <Input
-          placeholder="Filter emails..."
-          value={(table.getColumn('email')?.getFilterValue() as string) ?? ''}
-          onChange={(event) => table.getColumn('email')?.setFilterValue(event.target.value)}
-          className="max-w-sm"
-        />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
-              Columns <ChevronDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => {
-                return (
-                  <DropdownMenuCheckboxItem
-                    key={column.id}
-                    className="capitalize"
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                  >
-                    {column.id}
-                  </DropdownMenuCheckboxItem>
-                );
-              })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <div className="py-4">
+        <div className="grid grid-cols-8 gap-4">
+          {/* 过滤输入框占用3个元素位置 */}
+          <div className="col-span-3 flex gap-4">
+            <Input
+              placeholder="Filter emails..."
+              value={(table.getColumn('email')?.getFilterValue() as string) ?? ''}
+              onChange={(event) => table.getColumn('email')?.setFilterValue(event.target.value)}
+              className="w-full"
+            />
+            <Input
+              placeholder="Filter number..."
+              value={(table.getColumn('number')?.getFilterValue() as string) ?? ''}
+              onChange={(event) => table.getColumn('number')?.setFilterValue(event.target.value)}
+              className="w-full"
+            />
+            <Select
+              value={(table.getColumn('status')?.getFilterValue() as string) ?? ''}
+              onValueChange={(value) =>
+                table.getColumn('status')?.setFilterValue(value === 'all' ? '' : value)
+              }
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="processing">Processing</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* 预留5个元素的位置，可以用于其他控件 */}
+          <div className="col-span-5"></div>
+        </div>
       </div>
       <div className="rounded-md border overflow-x-auto">
         <Table className="min-w-[600px] sm:min-w-[700px] md:min-w-[800px] lg:min-w-[900px]">
